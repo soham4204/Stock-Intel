@@ -1,6 +1,8 @@
+const rawEnvUrl = process.env.NEXT_PUBLIC_API_URL?.trim().replace(/\/$/, "");
 const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ||
-  (typeof window !== "undefined" ? "/api/proxy" : "http://127.0.0.1:8000/api/v1");
+  rawEnvUrl && /^https?:\/\//i.test(rawEnvUrl)
+    ? rawEnvUrl
+    : (typeof window !== "undefined" ? "/api/proxy" : "http://127.0.0.1:8000/api/v1");
 
 export interface Candle {
   timestamp: string;
