@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from app.config import settings
 from app.core.database import init_db
 from app.core.logging import logger
 from app.api.v1.router import api_router
@@ -54,14 +55,22 @@ app = FastAPI(
 )
 
 # Enable CORS for Next.js frontend
+_cors_origins = [
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "http://localhost:8000",
+    "http://127.0.0.1:8000",
+]
+if settings.FRONTEND_URL:
+    _cors_origins.append(settings.FRONTEND_URL.rstrip("/"))
+if settings.CORS_ORIGINS:
+    _cors_origins.extend(
+        o.strip().rstrip("/") for o in settings.CORS_ORIGINS.split(",") if o.strip()
+    )
+
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[
-        "http://localhost:3000",
-        "http://127.0.0.1:3000",
-        "http://localhost:8000",
-        "http://127.0.0.1:8000",
-    ],
+    allow_origins=_cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],

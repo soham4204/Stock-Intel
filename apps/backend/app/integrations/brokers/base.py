@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
@@ -50,12 +50,8 @@ TickCallback = Callable[[QuoteTick], Awaitable[None]]
 
 class BaseBrokerProvider(ABC):
     """Unified interface implemented by AngelOneProvider, YFinanceProvider, and CompositeMarketDataRouter."""
-
-    @abstractmethod
     async def initialize(self) -> None:
         """Authenticate and warm instrument symbol-to-token mappings."""
-
-    @abstractmethod
     async def shutdown(self) -> None:
         """Gracefully close open WebSocket streams and HTTP sessions."""
 

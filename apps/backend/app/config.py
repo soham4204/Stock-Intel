@@ -5,6 +5,8 @@ from typing import Optional
 class Settings(BaseSettings):
     ENVIRONMENT: str = "development"
     LOG_LEVEL: str = "INFO"
+    FRONTEND_URL: Optional[str] = None
+    CORS_ORIGINS: Optional[str] = None
 
     # Database. Tests override this with SQLite. Runtime uses Neon via .env.
     DATABASE_URL: str = "sqlite+aiosqlite:///./stock_intelligence.db"
