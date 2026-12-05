@@ -1,0 +1,27 @@
+{
+  "model_version": "lgbm-swing-20261104",
+  "trained_at": "2026-11-04T17:24:21.191821+00:00",
+  "features": [
+    "dist_ema_20",
+    "dist_ema_50",
+    "dist_ema_200",
+    "rsi_14",
+    "rsi_slope_5",
+    "macd_histogram",
+    "adx_14",
+    "atr_pct",
+    "bb_bandwidth",
+    "volume_ratio",
+    "return_5d",
+    "return_20d",
+    "nifty_return_20d"
+  ],
+  "oos_ic": -0.004,
+  "oos_auc": 0.515,
+  "oos_top_decile_precision": 0.4985,
+  "n_rows": 21364,
+  "n_test": 6468,
+  "horizon_days": 10,
+  "round_trip_cost": 0.003,
+  "better_than_heuristic": false
+}
