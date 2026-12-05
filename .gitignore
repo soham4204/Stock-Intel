@@ -35,10 +35,6 @@ ENV/
 *.env.local
 
 # Node / Frontend
-apps/frontend/node_modules/
-apps/frontend/.next/
-apps/frontend/out/
-apps/frontend/build/
 .npm
 .yarn
 
