@@ -40,9 +40,9 @@ export default function AIAnalystView({ onSelectStock }: Props) {
         ...prev,
       ]);
       setQuery("");
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      setErrorMsg(`Research Analyst error: ${err.message}`);
+      setErrorMsg(`Research Analyst error: ${err instanceof Error ? err.message : String(err)}`);
     } finally {
       setLoading(false);
     }

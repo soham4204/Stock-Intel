@@ -22,19 +22,31 @@ export default function PaperPortfolioView() {
       ]);
       setPortfolio(data);
       setJournal(journalData);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      setErrorMsg(`Failed to load portfolio (${err.message}). Ensure backend is active.`);
+      setErrorMsg(`Failed to load portfolio (${err instanceof Error ? err.message : String(err)}). Ensure backend is active.`);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchPortfolio();
+    void (async () => {
+      try {
+        const [data, journalData] = await Promise.all([
+          api.getPortfolio(),
+          api.getPaperJournal().catch(() => null),
+        ]);
+        setPortfolio(data);
+        setJournal(journalData);
+      } catch (err: unknown) {
+        console.error(err);
+        setErrorMsg(`Failed to load portfolio (${err instanceof Error ? err.message : String(err)}). Ensure backend is active.`);
+      }
+    })();
   }, []);
 
-  const handleSellPosition = async (pos: any) => {
+  const handleSellPosition = async (pos: PortfolioResponse["positions"][number]) => {
     if (!portfolio) return;
     try {
       const res = await api.submitPaperOrder({
@@ -45,8 +57,8 @@ export default function PaperPortfolioView() {
       });
       setActionMsg(`Square-off completed: Sold ${res.quantity} shares of ${res.symbol} at INR ${res.fill_price}`);
       fetchPortfolio();
-    } catch (err: any) {
-      alert(`Sell order failed: ${err.message}`);
+    } catch (err: unknown) {
+      alert(`Sell order failed: ${err instanceof Error ? err.message : String(err)}`);
     }
   };
 
@@ -199,7 +211,7 @@ export default function PaperPortfolioView() {
               {(!portfolio?.positions || portfolio.positions.length === 0) && (
                 <tr>
                   <td colSpan={8} className="px-5 py-10 text-center text-slate-500 font-sans">
-                    No active positions currently open. Execute a recommendation from the "Analysis" tab to start paper trading.
+                    No active positions currently open. Execute a recommendation from the &quot;Analysis&quot; tab to start paper trading.
                   </td>
                 </tr>
               )}

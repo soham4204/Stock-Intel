@@ -73,9 +73,9 @@ export default function StockAnalysisView({ initialSymbol = "ICICIBANK", initial
       setFundamentals(fundData);
       setMlRank(mlData);
       setSymbol(stockSym);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      setErrorMsg(`Could not connect to backend (${err.message}). Ensure the FastAPI server is running on port 8000.`);
+      setErrorMsg(`Could not connect to backend (${err instanceof Error ? err.message : String(err)}). Ensure the FastAPI server is running on port 8000.`);
     } finally {
       setLoading(false);
     }
@@ -83,11 +83,26 @@ export default function StockAnalysisView({ initialSymbol = "ICICIBANK", initial
 
   useEffect(() => {
     const nextTf = initialMode === "intraday" ? "5m" : "1d";
-    setMode(initialMode);
-    setTimeframe(nextTf);
-    setSymbol(initialSymbol);
-    setInputSymbol(initialSymbol);
-    fetchStockData(initialSymbol, nextTf, initialMode);
+    const period = nextTf === "5m" ? "5d" : "1y";
+    void (async () => {
+      try {
+        const [candleData, recData, fundData, mlData, overlayData] = await Promise.all([
+          api.getCandles(initialSymbol, nextTf, period),
+          api.analyzeStock(initialSymbol, initialMode, nextTf),
+          api.getFundamentals(initialSymbol).catch(() => null),
+          api.getMLRank(initialSymbol).catch(() => null),
+          api.getChartOverlays(initialSymbol, nextTf, period).catch(() => null),
+        ]);
+        setCandles(candleData);
+        setOverlays(overlayData);
+        setAnalysis(recData);
+        setFundamentals(fundData);
+        setMlRank(mlData);
+      } catch (err: unknown) {
+        console.error(err);
+        setErrorMsg(`Could not connect to backend (${err instanceof Error ? err.message : String(err)}). Ensure the FastAPI server is running on port 8000.`);
+      }
+    })();
   }, [initialSymbol, initialMode]);
 
   const handleSearch = (e: React.FormEvent) => {
@@ -113,8 +128,8 @@ export default function StockAnalysisView({ initialSymbol = "ICICIBANK", initial
         recommendation_id: analysis.id
       });
       setOrderStatus(`Simulated Fill: Bought ${res.quantity} shares of ${res.symbol} at INR ${res.fill_price}`);
-    } catch (err: any) {
-      setOrderStatus(`Order rejected: ${err.message}`);
+    } catch (err: unknown) {
+      setOrderStatus(`Order rejected: ${err instanceof Error ? err.message : String(err)}`);
     }
   };
 

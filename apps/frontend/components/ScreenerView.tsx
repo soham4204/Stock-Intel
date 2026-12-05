@@ -49,9 +49,9 @@ export default function ScreenerView({ onSelectStock }: Props) {
       });
       setCandidates(res.candidates);
       setTotalScanned(res.total_scanned);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      setErrorMsg(`Could not connect to screener service (${err.message}). Ensure the backend is active.`);
+      setErrorMsg(`Could not connect to screener service (${err instanceof Error ? err.message : String(err)}). Ensure the backend is active.`);
     } finally {
       setLoading(false);
     }

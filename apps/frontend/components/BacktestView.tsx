@@ -53,9 +53,9 @@ export default function BacktestView() {
     try {
       const data = await api.runBacktest(symbol.toUpperCase(), period);
       setMetrics(data);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      setErrorMsg(`Backtest failed: ${err.message}`);
+      setErrorMsg(`Backtest failed: ${err instanceof Error ? err.message : String(err)}`);
     } finally {
       setLoading(false);
     }
@@ -85,7 +85,7 @@ export default function BacktestView() {
             </span>
           </div>
           <p className="text-xs text-slate-400 mt-1 max-w-2xl leading-relaxed">
-            Models fills at the next trading session's Open with 0.10% slippage, 0.03% exchange statutory fees, and strict 2.0x ATR stop-loss checks.
+            Models fills at the next trading session&apos;s Open with 0.10% slippage, 0.03% exchange statutory fees, and strict 2.0x ATR stop-loss checks.
           </p>
         </div>
 
