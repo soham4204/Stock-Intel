@@ -45,6 +45,7 @@ apps/frontend/build/
 # Database & Docker storage
 pgdata/
 *.sqlite3
+*.db
 
 # IDE / OS
 .vscode/
